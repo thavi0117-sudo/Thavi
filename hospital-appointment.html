@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MedCare — Book an Appointment</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --teal-dark:   #064e3b;
+    --teal-mid:    #059669;
+    --teal-light:  #d1fae5;
+    --teal-pale:   #f0fdf4;
+    --cream:       #fffdf7;
+    --sand:        #f5f0e8;
+    --text-dark:   #1a1a1a;
+    --text-mid:    #4b5563;
+    --text-light:  #9ca3af;
+    --white:       #ffffff;
+    --error:       #dc2626;
+    --shadow-sm:   0 1px 3px rgba(0,0,0,0.08);
+    --shadow-md:   0 4px 20px rgba(6,78,59,0.10);
+    --shadow-lg:   0 12px 40px rgba(6,78,59,0.16);
+    --radius:      14px;
+    --radius-sm:   8px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HERO NAV ─────────────────────────────────── */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(255,253,247,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(6,78,59,0.08);
+    padding: 0 2rem;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo { display: flex; align-items: center; gap: 10px; }
+  .nav-logo-icon {
+    width: 36px; height: 36px;
+    background: var(--teal-dark);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .nav-logo-icon svg { width: 20px; height: 20px; fill: var(--white); }
+  .nav-logo-text { font-family: 'DM Serif Display', serif; font-size: 20px; color: var(--teal-dark); }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { font-size: 14px; color: var(--text-mid); text-decoration: none; transition: color .2s; }
+  .nav-links a:hover { color: var(--teal-dark); }
+  .nav-cta {
+    background: var(--teal-dark); color: var(--white);
+    padding: 8px 18px; border-radius: 8px;
+    font-size: 14px; font-weight: 500; text-decoration: none;
+    transition: background .2s, transform .15s;
+  }
+  .nav-cta:hover { background: var(--teal-mid); transform: translateY(-1px); }
+
+  /* ── HERO ─────────────────────────────────────── */
+  .hero {
+    background: linear-gradient(135deg, var(--teal-dark) 0%, #065f46 60%, #047857 100%);
+    color: var(--white);
+    padding: 80px 2rem 100px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content:'';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.03'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    padding: 6px 16px; border-radius: 100px;
+    font-size: 13px; margin-bottom: 24px;
+    animation: fadeDown .6s ease both;
+  }
+  .hero-badge span { color: #6ee7b7; font-weight: 600; }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(36px, 6vw, 60px);
+    line-height: 1.1; margin-bottom: 16px;
+    animation: fadeDown .6s .1s ease both;
+  }
+  .hero h1 em { font-style: italic; color: #6ee7b7; }
+  .hero p {
+    font-size: 18px; color: rgba(255,255,255,0.72);
+    max-width: 480px; margin: 0 auto 36px;
+    animation: fadeDown .6s .2s ease both;
+    line-height: 1.6;
+  }
+  .hero-stats {
+    display: flex; justify-content: center; gap: 48px;
+    animation: fadeDown .6s .35s ease both;
+  }
+  .stat-num { font-family: 'DM Serif Display', serif; font-size: 28px; color: #6ee7b7; }
+  .stat-label { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 2px; }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── BOOKING CONTAINER ────────────────────────── */
+  .booking-wrap {
+    max-width: 900px; margin: -48px auto 60px;
+    padding: 0 1.5rem;
+    animation: riseUp .7s .4s ease both;
+  }
+  @keyframes riseUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .booking-card {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+  }
+
+  /* ── STEPPER ──────────────────────────────────── */
+  .stepper {
+    display: flex; align-items: stretch;
+    background: var(--sand);
+    border-bottom: 1px solid rgba(6,78,59,0.08);
+    padding: 0 2rem;
+  }
+  .step-item {
+    flex: 1; display: flex; align-items: center; gap: 10px;
+    padding: 18px 0; position: relative; cursor: default;
+  }
+  .step-item:not(:last-child)::after {
+    content: '';
+    position: absolute; right: 0; top: 50%;
+    width: 1px; height: 32px;
+    background: rgba(6,78,59,0.12);
+    transform: translateY(-50%);
+  }
+  .step-bubble {
+    width: 32px; height: 32px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 600;
+    border: 2px solid #d1d5db;
+    color: var(--text-light);
+    background: var(--white);
+    transition: all .3s;
+    flex-shrink: 0;
+  }
+  .step-bubble svg { width: 16px; height: 16px; }
+  .step-info { min-width: 0; }
+  .step-num-label { font-size: 11px; color: var(--text-light); text-transform: uppercase; letter-spacing: .06em; }
+  .step-name { font-size: 13px; font-weight: 500; color: var(--text-mid); white-space: nowrap; }
+  .step-item.active .step-bubble { background: var(--teal-dark); border-color: var(--teal-dark); color: var(--white); }
+  .step-item.active .step-name { color: var(--teal-dark); }
+  .step-item.done .step-bubble { background: var(--teal-mid); border-color: var(--teal-mid); color: var(--white); }
+  .step-item.done .step-name { color: var(--text-mid); }
+
+  /* ── PANELS ───────────────────────────────────── */
+  .panel { padding: 2rem 2.5rem; display: none; }
+  .panel.active { display: block; animation: panelIn .35s ease; }
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateX(12px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .panel-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px; color: var(--teal-dark);
+    margin-bottom: 4px;
+  }
+  .panel-sub { font-size: 14px; color: var(--text-mid); margin-bottom: 1.75rem; }
+
+  /* ── DEPT GRID ────────────────────────────────── */
+  .dept-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  .dept-tile {
+    border: 1.5px solid #e5e7eb;
+    border-radius: var(--radius);
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all .2s;
+    background: var(--white);
+  }
+  .dept-tile:hover { border-color: var(--teal-mid); background: var(--teal-pale); transform: translateY(-2px); box-shadow: var(--shadow-sm); }
+  .dept-tile.selected { border-color: var(--teal-dark); background: var(--teal-light); }
+  .dept-icon {
+    width: 52px; height: 52px; border-radius: 14px;
+    background: var(--teal-light); color: var(--teal-dark);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px; font-size: 24px;
+  }
+  .dept-tile.selected .dept-icon { background: var(--teal-dark); color: var(--white); }
+  .dept-tile-name { font-size: 13px; font-weight: 600; color: var(--text-dark); }
+  .dept-tile-desc { font-size: 11px; color: var(--text-light); margin-top: 3px; }
+
+  /* ── DOCTOR CARDS ─────────────────────────────── */
+  .doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
+  .doc-card {
+    border: 1.5px solid #e5e7eb;
+    border-radius: var(--radius);
+    padding: 20px 16px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+    background: var(--white);
+  }
+  .doc-card:hover { border-color: var(--teal-mid); transform: translateY(-2px); box-shadow: var(--shadow-md); }
+  .doc-card.selected { border-color: var(--teal-dark); background: var(--teal-pale); }
+  .doc-card.selected::after {
+    content: '✓';
+    position: absolute; top: 12px; right: 12px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--teal-dark); color: var(--white);
+    font-size: 12px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .doc-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px; color: var(--teal-dark);
+    margin-bottom: 12px;
+  }
+  .doc-name { font-size: 15px; font-weight: 600; color: var(--text-dark); }
+  .doc-spec { font-size: 12px; color: var(--teal-mid); margin-top: 3px; font-weight: 500; }
+  .doc-avail { font-size: 12px; color: var(--text-light); margin-top: 8px; }
+  .doc-fee { font-size: 13px; color: var(--text-dark); font-weight: 600; margin-top: 6px; }
+
+  /* ── DATE & SLOTS ─────────────────────────────── */
+  .datetime-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+  .dt-section-label { font-size: 13px; font-weight: 600; color: var(--text-mid); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 12px; }
+  .custom-date {
+    width: 100%; padding: 12px 16px;
+    border: 1.5px solid #e5e7eb; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 15px;
+    color: var(--text-dark); background: var(--white);
+    transition: border .2s;
+    cursor: pointer;
+  }
+  .custom-date:focus { outline: none; border-color: var(--teal-mid); }
+  .slots-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 4px; }
+  .slot {
+    padding: 9px 4px; border: 1.5px solid #e5e7eb;
+    border-radius: var(--radius-sm); text-align: center;
+    font-size: 13px; cursor: pointer;
+    transition: all .18s; background: var(--white);
+    color: var(--text-dark);
+  }
+  .slot:hover:not(.booked) { border-color: var(--teal-mid); background: var(--teal-pale); }
+  .slot.selected { background: var(--teal-dark); color: var(--white); border-color: var(--teal-dark); font-weight: 600; }
+  .slot.booked { background: #f3f4f6; color: #d1d5db; text-decoration: line-through; cursor: not-allowed; font-size: 12px; }
+
+  /* ── PATIENT FORM ─────────────────────────────── */
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1/-1; }
+  .form-group label { font-size: 13px; font-weight: 500; color: var(--text-mid); }
+  .form-group label .req { color: var(--teal-mid); }
+  .form-group input, .form-group select, .form-group textarea {
+    padding: 11px 14px;
+    border: 1.5px solid #e5e7eb; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 15px;
+    color: var(--text-dark); background: var(--white);
+    transition: border .2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none; border-color: var(--teal-mid);
+    box-shadow: 0 0 0 3px rgba(5,150,105,0.08);
+  }
+  .form-group input.error, .form-group select.error { border-color: var(--error); }
+  .form-group textarea { resize: none; height: 88px; }
+  .field-error { font-size: 12px; color: var(--error); margin-top: 2px; display: none; }
+  .field-error.show { display: block; }
+
+  /* ── SUMMARY ──────────────────────────────────── */
+  .summary-box {
+    background: var(--teal-pale);
+    border: 1px solid rgba(6,78,59,0.12);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1.5rem;
+  }
+  .summary-box h3 { font-size: 14px; font-weight: 600; color: var(--teal-dark); margin-bottom: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .summary-row { display: flex; justify-content: space-between; font-size: 14px; padding: 6px 0; border-bottom: 1px solid rgba(6,78,59,0.08); }
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .s-key { color: var(--text-mid); }
+  .summary-row .s-val { font-weight: 500; color: var(--text-dark); }
+  .summary-row .s-val.fee { color: var(--teal-dark); font-size: 16px; font-weight: 700; }
+
+  /* ── FOOTER BTNS ──────────────────────────────── */
+  .panel-footer {
+    display: flex; justify-content: flex-end; gap: 12px;
+    padding: 1.25rem 2.5rem;
+    border-top: 1px solid #f3f4f6;
+    background: var(--sand);
+  }
+  .btn {
+    padding: 12px 28px; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; border: none; transition: all .2s;
+  }
+  .btn-ghost { background: transparent; color: var(--text-mid); border: 1.5px solid #e5e7eb; }
+  .btn-ghost:hover { background: var(--white); border-color: #d1d5db; }
+  .btn-primary {
+    background: var(--teal-dark); color: var(--white);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .btn-primary:hover { background: #065f46; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(6,78,59,0.3); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn svg { width: 18px; height: 18px; }
+
+  /* ── SUCCESS ──────────────────────────────────── */
+  .success-panel {
+    display: none; flex-direction: column; align-items: center;
+    text-align: center; padding: 3rem 2rem;
+  }
+  .success-panel.active { display: flex; animation: panelIn .4s ease; }
+  .success-ring {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: var(--teal-light);
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 20px;
+    animation: popIn .5s .1s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+  .success-ring svg { width: 40px; height: 40px; stroke: var(--teal-dark); fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .success-panel h2 { font-family: 'DM Serif Display', serif; font-size: 30px; color: var(--teal-dark); margin-bottom: 8px; }
+  .success-panel > p { font-size: 16px; color: var(--text-mid); margin-bottom: 24px; max-width: 380px; line-height: 1.6; }
+  .ref-badge {
+    display: inline-block; padding: 10px 24px;
+    background: var(--teal-dark); color: var(--white);
+    border-radius: 100px; font-size: 15px; font-weight: 700;
+    letter-spacing: .06em; margin-bottom: 28px;
+  }
+  .success-details {
+    background: var(--sand); border-radius: var(--radius);
+    padding: 1.25rem 2rem; width: 100%; max-width: 420px;
+    text-align: left; margin-bottom: 28px;
+  }
+  .btn-restart {
+    background: var(--white); color: var(--teal-dark);
+    border: 2px solid var(--teal-dark);
+    padding: 12px 32px; border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all .2s;
+  }
+  .btn-restart:hover { background: var(--teal-pale); }
+
+  /* ── TOAST ────────────────────────────────────── */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; z-index: 999;
+    background: #1f2937; color: var(--white);
+    padding: 14px 20px; border-radius: 10px;
+    font-size: 14px; max-width: 320px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    transform: translateY(80px); opacity: 0;
+    transition: all .3s cubic-bezier(.34,1.56,.64,1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; pointer-events: all; }
+
+  /* ── RESPONSIVE ───────────────────────────────── */
+  @media (max-width: 640px) {
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+    .hero { padding: 60px 1rem 80px; }
+    .hero-stats { gap: 24px; }
+    .panel { padding: 1.5rem; }
+    .panel-footer { padding: 1rem 1.5rem; }
+    .form-grid { grid-template-columns: 1fr; }
+    .datetime-grid { grid-template-columns: 1fr; }
+    .stepper { padding: 0 1rem; overflow-x: auto; }
+    .step-name { display: none; }
+    .booking-wrap { margin-top: -32px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">
+      <svg viewBox="0 0 24 24"><path d="M19 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V5a2 2 0 00-2-2zm-7 13v-4H8v-2h4V6h2v4h4v2h-4v4h-2z"/></svg>
+    </div>
+    <span class="nav-logo-text">MedCare</span>
+  </div>
+  <div class="nav-links">
+    <a href="#">Home</a>
+    <a href="#">Doctors</a>
+    <a href="#">Services</a>
+    <a href="#">Contact</a>
+  </div>
+  <a href="#booking" class="nav-cta">Book Now</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-badge">⚕ &nbsp;Trusted by <span>50,000+</span> patients across the city</div>
+  <h1>Book your <em>appointment</em><br>in minutes</h1>
+  <p>Skip the waiting room hassle. Choose your specialist, pick a slot, and you're done.</p>
+  <div class="hero-stats">
+    <div><div class="stat-num">120+</div><div class="stat-label">Expert Doctors</div></div>
+    <div><div class="stat-num">24/7</div><div class="stat-label">Support</div></div>
+    <div><div class="stat-num">98%</div><div class="stat-label">Satisfaction</div></div>
+  </div>
+</section>
+
+<!-- BOOKING -->
+<div class="booking-wrap" id="booking">
+  <div class="booking-card">
+
+    <!-- STEPPER -->
+    <div class="stepper">
+      <div class="step-item active" id="si1">
+        <div class="step-bubble" id="sb1">1</div>
+        <div class="step-info">
+          <div class="step-num-label">Step 1</div>
+          <div class="step-name">Department</div>
+        </div>
+      </div>
+      <div class="step-item" id="si2">
+        <div class="step-bubble" id="sb2">2</div>
+        <div class="step-info">
+          <div class="step-num-label">Step 2</div>
+          <div class="step-name">Doctor</div>
+        </div>
+      </div>
+      <div class="step-item" id="si3">
+        <div class="step-bubble" id="sb3">3</div>
+        <div class="step-info">
+          <div class="step-num-label">Step 3</div>
+          <div class="step-name">Date & Time</div>
+        </div>
+      </div>
+      <div class="step-item" id="si4">
+        <div class="step-bubble" id="sb4">4</div>
+        <div class="step-info">
+          <div class="step-num-label">Step 4</div>
+          <div class="step-name">Your Details</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 1: DEPARTMENT -->
+    <div class="panel active" id="panel1">
+      <div class="panel-title">Choose a department</div>
+      <div class="panel-sub">Select the medical specialty you need</div>
+      <div class="dept-grid" id="deptGrid"></div>
+    </div>
+
+    <!-- PANEL 2: DOCTOR -->
+    <div class="panel" id="panel2">
+      <div class="panel-title">Select a doctor</div>
+      <div class="panel-sub" id="panel2Sub">Available specialists in your department</div>
+      <div class="doc-grid" id="docGrid"></div>
+    </div>
+
+    <!-- PANEL 3: DATE & TIME -->
+    <div class="panel" id="panel3">
+      <div class="panel-title">Pick a date & time</div>
+      <div class="panel-sub">Choose your preferred appointment slot</div>
+      <div class="datetime-grid">
+        <div>
+          <div class="dt-section-label">Appointment date</div>
+          <input type="date" class="custom-date" id="apptDate" />
+          <p style="font-size:12px;color:var(--text-light);margin-top:8px;">Appointments available Mon–Sat</p>
+        </div>
+        <div>
+          <div class="dt-section-label">Available slots</div>
+          <div class="slots-grid" id="slotsGrid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: PATIENT DETAILS -->
+    <div class="panel" id="panel4">
+      <div class="panel-title">Your details</div>
+      <div class="panel-sub">Fill in your information to confirm the booking</div>
+      <div class="summary-box">
+        <h3>Booking summary</h3>
+        <div class="summary-row"><span class="s-key">Department</span><span class="s-val" id="sumDept">—</span></div>
+        <div class="summary-row"><span class="s-key">Doctor</span><span class="s-val" id="sumDoc">—</span></div>
+        <div class="summary-row"><span class="s-key">Date & Time</span><span class="s-val" id="sumDateTime">—</span></div>
+        <div class="summary-row"><span class="s-key">Consultation fee</span><span class="s-val fee" id="sumFee">—</span></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>First name <span class="req">*</span></label>
+          <input type="text" id="fname" placeholder="e.g. Arjun" />
+          <span class="field-error" id="err-fname">Please enter your first name</span>
+        </div>
+        <div class="form-group">
+          <label>Last name <span class="req">*</span></label>
+          <input type="text" id="lname" placeholder="e.g. Sharma" />
+          <span class="field-error" id="err-lname">Please enter your last name</span>
+        </div>
+        <div class="form-group">
+          <label>Date of birth <span class="req">*</span></label>
+          <input type="date" id="dob" />
+          <span class="field-error" id="err-dob">Please enter your date of birth</span>
+        </div>
+        <div class="form-group">
+          <label>Gender <span class="req">*</span></label>
+          <select id="gender">
+            <option value="">Select gender</option>
+            <option>Male</option><option>Female</option>
+            <option>Other</option><option>Prefer not to say</option>
+          </select>
+          <span class="field-error" id="err-gender">Please select your gender</span>
+        </div>
+        <div class="form-group">
+          <label>Phone number <span class="req">*</span></label>
+          <input type="tel" id="phone" placeholder="+91 00000 00000" />
+          <span class="field-error" id="err-phone">Please enter a valid phone number</span>
+        </div>
+        <div class="form-group">
+          <label>Email address <span class="req">*</span></label>
+          <input type="email" id="email" placeholder="you@email.com" />
+          <span class="field-error" id="err-email">Please enter a valid email</span>
+        </div>
+        <div class="form-group full">
+          <label>Reason for visit <span style="color:var(--text-light);font-weight:400">(optional)</span></label>
+          <textarea id="reason" placeholder="Briefly describe your symptoms or reason for the appointment…"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div class="success-panel" id="successPanel">
+      <div class="success-ring">
+        <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <h2>Appointment Confirmed!</h2>
+      <p>Your appointment has been booked successfully. A confirmation will be sent to your email.</p>
+      <div class="ref-badge" id="refBadge">MCH-000000</div>
+      <div class="success-details" id="successDetails"></div>
+      <button class="btn-restart" onclick="restart()">+ Book another appointment</button>
+    </div>
+
+    <!-- FOOTER BUTTONS -->
+    <div class="panel-footer" id="panelFooter">
+      <button class="btn btn-ghost" id="btnBack" style="display:none" onclick="prevStep()">← Back</button>
+      <button class="btn btn-primary" id="btnNext" onclick="nextStep()">
+        <span id="btnLabel">Continue</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const departments = [
+  { name:'Cardiology',     icon:'🫀', desc:'Heart & blood vessels' },
+  { name:'Neurology',      icon:'🧠', desc:'Brain & nervous system' },
+  { name:'Orthopedics',    icon:'🦴', desc:'Bones, joints & muscles' },
+  { name:'Pediatrics',     icon:'👶', desc:'Children\'s healthcare' },
+  { name:'Dermatology',    icon:'🔬', desc:'Skin & hair conditions' },
+  { name:'General Medicine',icon:'🩺', desc:'Primary care & checkups' },
+  { name:'Ophthalmology',  icon:'👁️', desc:'Eye care & vision' },
+  { name:'Gynecology',     icon:'🌸', desc:'Women\'s health' },
+];
+
+const doctors = {
+  'Cardiology':      [{n:'Dr. Arjun Mehta',s:'Senior Cardiologist',a:'Mon–Fri',fee:'₹800',init:'AM'},{n:'Dr. Priya Nair',s:'Interventional Cardiologist',a:'Tue–Sat',fee:'₹950',init:'PN'}],
+  'Neurology':       [{n:'Dr. Sunita Rao',s:'Neurologist',a:'Mon–Thu',fee:'₹750',init:'SR'},{n:'Dr. Vikram Singh',s:'Neuro Surgeon',a:'Wed–Sat',fee:'₹1000',init:'VS'}],
+  'Orthopedics':     [{n:'Dr. Ramesh Iyer',s:'Orthopedic Surgeon',a:'Mon–Sat',fee:'₹700',init:'RI'},{n:'Dr. Kavya Patel',s:'Sports Medicine',a:'Mon–Fri',fee:'₹650',init:'KP'}],
+  'Pediatrics':      [{n:'Dr. Meena Thomas',s:'Pediatrician',a:'Mon–Fri',fee:'₹500',init:'MT'},{n:'Dr. Anil Kumar',s:'Neonatologist',a:'Tue–Sat',fee:'₹600',init:'AK'}],
+  'Dermatology':     [{n:'Dr. Sneha Joshi',s:'Dermatologist',a:'Mon–Sat',fee:'₹600',init:'SJ'},{n:'Dr. Rahul Gupta',s:'Cosmetic Dermatologist',a:'Thu–Sun',fee:'₹800',init:'RG'}],
+  'General Medicine':[{n:'Dr. Pooja Sharma',s:'General Physician',a:'Mon–Sat',fee:'₹400',init:'PS'},{n:'Dr. Suresh Das',s:'Internal Medicine',a:'Mon–Fri',fee:'₹450',init:'SD'}],
+  'Ophthalmology':   [{n:'Dr. Anita Verma',s:'Ophthalmologist',a:'Mon–Fri',fee:'₹550',init:'AV'},{n:'Dr. Kiran Babu',s:'Retina Specialist',a:'Tue–Sat',fee:'₹750',init:'KB'}],
+  'Gynecology':      [{n:'Dr. Lalitha Menon',s:'Gynecologist',a:'Mon–Sat',fee:'₹650',init:'LM'},{n:'Dr. Divya Krishnan',s:'Obstetrician',a:'Mon–Fri',fee:'₹700',init:'DK'}],
+};
+
+const timeSlots = ['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM','2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM'];
+const bookedIdxs = [1, 5, 7, 10];
+
+let currentStep = 1;
+let sel = { dept:'', doctor:null, date:'', time:'' };
+
+// ── INIT ─────────────────────────────────────────
+(function init(){
+  const grid = document.getElementById('deptGrid');
+  departments.forEach(d => {
+    const t = document.createElement('div');
+    t.className = 'dept-tile';
+    t.innerHTML = `<div class="dept-icon">${d.icon}</div><div class="dept-tile-name">${d.name}</div><div class="dept-tile-desc">${d.desc}</div>`;
+    t.onclick = () => { document.querySelectorAll('.dept-tile').forEach(x=>x.classList.remove('selected')); t.classList.add('selected'); sel.dept = d.name; };
+    grid.appendChild(t);
+  });
+
+  const dateInput = document.getElementById('apptDate');
+  const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate()+1);
+  dateInput.min = tomorrow.toISOString().split('T')[0];
+  dateInput.addEventListener('change', () => { sel.date = dateInput.value; });
+
+  buildSlots();
+})();
+
+function buildSlots(){
+  const g = document.getElementById('slotsGrid'); g.innerHTML = '';
+  timeSlots.forEach((s,i) => {
+    const d = document.createElement('div');
+    d.className = 'slot' + (bookedIdxs.includes(i) ? ' booked' : '');
+    d.textContent = s;
+    if(!bookedIdxs.includes(i)) d.onclick = () => { document.querySelectorAll('.slot').forEach(x=>x.classList.remove('selected')); d.classList.add('selected'); sel.time = s; };
+    g.appendChild(d);
+  });
+}
+
+function buildDoctors(){
+  const g = document.getElementById('docGrid'); g.innerHTML = '';
+  const list = doctors[sel.dept] || [];
+  document.getElementById('panel2Sub').textContent = `${list.length} specialists in ${sel.dept}`;
+  list.forEach(doc => {
+    const c = document.createElement('div');
+    c.className = 'doc-card';
+    c.innerHTML = `<div class="doc-avatar">${doc.init}</div><div class="doc-name">${doc.n}</div><div class="doc-spec">${doc.s}</div><div class="doc-avail">📅 ${doc.a}</div><div class="doc-fee">${doc.fee} / visit</div>`;
+    c.onclick = () => { document.querySelectorAll('.doc-card').forEach(x=>x.classList.remove('selected')); c.classList.add('selected'); sel.doctor = doc; };
+    g.appendChild(c);
+  });
+}
+
+// ── STEP NAV ─────────────────────────────────────
+function nextStep(){
+  if(!validate()) return;
+  if(currentStep === 4){ submitBooking(); return; }
+  if(currentStep === 1) buildDoctors();
+  if(currentStep === 3) populateSummary();
+  currentStep++;
+  updateUI();
+}
+function prevStep(){
+  if(currentStep <= 1) return;
+  currentStep--;
+  updateUI();
+}
+
+function validate(){
+  if(currentStep===1 && !sel.dept){ showToast('Please select a department.'); return false; }
+  if(currentStep===2 && !sel.doctor){ showToast('Please select a doctor.'); return false; }
+  if(currentStep===3){
+    if(!sel.date){ showToast('Please pick a date.'); return false; }
+    if(!sel.time){ showToast('Please select a time slot.'); return false; }
+  }
+  if(currentStep===4) return validateForm();
+  return true;
+}
+
+function validateForm(){
+  const fields = [
+    {id:'fname',  err:'err-fname',  test: v => v.trim().length > 0},
+    {id:'lname',  err:'err-lname',  test: v => v.trim().length > 0},
+    {id:'dob',    err:'err-dob',    test: v => v !== ''},
+    {id:'gender', err:'err-gender', test: v => v !== ''},
+    {id:'phone',  err:'err-phone',  test: v => /^[\d\s\+\-]{7,}$/.test(v.trim())},
+    {id:'email',  err:'err-email',  test: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim())},
+  ];
+  let ok = true;
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    const err = document.getElementById(f.err);
+    if(!f.test(el.value)){ el.classList.add('error'); err.classList.add('show'); ok = false; }
+    else { el.classList.remove('error'); err.classList.remove('show'); }
+  });
+  return ok;
+}
+
+function populateSummary(){
+  const dt = new Date(sel.date+'T12:00:00');
+  const dateStr = dt.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  document.getElementById('sumDept').textContent = sel.dept;
+  document.getElementById('sumDoc').textContent = sel.doctor.n;
+  document.getElementById('sumDateTime').textContent = dateStr + ', ' + sel.time;
+  document.getElementById('sumFee').textContent = sel.doctor.fee;
+}
+
+function updateUI(){
+  for(let i=1;i<=4;i++){
+    document.getElementById('panel'+i).classList.toggle('active', i===currentStep);
+    const si = document.getElementById('si'+i);
+    si.className = 'step-item' + (i===currentStep?' active': i<currentStep?' done':'');
+    const sb = document.getElementById('sb'+i);
+    if(i < currentStep){
+      sb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+    } else {
+      sb.textContent = i;
+    }
+  }
+  document.getElementById('btnBack').style.display = currentStep > 1 ? 'block' : 'none';
+  document.getElementById('btnLabel').textContent = currentStep === 4 ? 'Confirm Booking' : 'Continue';
+}
+
+function submitBooking(){
+  const ref = 'MCH-' + Math.floor(100000 + Math.random()*900000);
+  document.getElementById('refBadge').textContent = 'Booking ref: ' + ref;
+
+  const dt = new Date(sel.date+'T12:00:00');
+  const dateStr = dt.toLocaleDateString('en-IN',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const name = document.getElementById('fname').value + ' ' + document.getElementById('lname').value;
+
+  document.getElementById('successDetails').innerHTML = `
+    <div class="summary-row"><span class="s-key">Patient</span><span class="s-val">${name}</span></div>
+    <div class="summary-row"><span class="s-key">Doctor</span><span class="s-val">${sel.doctor.n}</span></div>
+    <div class="summary-row"><span class="s-key">Department</span><span class="s-val">${sel.dept}</span></div>
+    <div class="summary-row"><span class="s-key">Date</span><span class="s-val">${dateStr}</span></div>
+    <div class="summary-row"><span class="s-key">Time</span><span class="s-val">${sel.time}</span></div>
+    <div class="summary-row"><span class="s-key">Fee</span><span class="s-val">${sel.doctor.fee}</span></div>
+  `;
+
+  for(let i=1;i<=4;i++) document.getElementById('panel'+i).classList.remove('active');
+  document.getElementById('successPanel').classList.add('active');
+  document.getElementById('panelFooter').style.display = 'none';
+  for(let i=1;i<=4;i++) document.getElementById('si'+i).className = 'step-item done';
+}
+
+function restart(){
+  sel = {dept:'',doctor:null,date:'',time:''};
+  currentStep = 1;
+  document.getElementById('successPanel').classList.remove('active');
+  document.getElementById('panelFooter').style.display = '';
+  document.querySelectorAll('.dept-tile,.doc-card,.slot').forEach(e=>e.classList.remove('selected'));
+  document.getElementById('apptDate').value='';
+  ['fname','lname','dob','gender','phone','email','reason'].forEach(id => {
+    const el=document.getElementById(id); if(el) el.value='';
+  });
+  updateUI();
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = '⚠ ' + msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
